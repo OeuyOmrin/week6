@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register User</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+<div class="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-lg">
+
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h2 class="text-2xl font-bold">Register User</h2>
+      <p id="welcome" class="text-gray-500"></p>
+    </div>
+    <button onclick="logout()"
+      class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+      Logout
+    </button>
+  </div>
+
+  <!-- Form -->
+  <label class="block text-sm font-medium">Full Name</label>
+  <input id="fullName" type="text"
+    class="w-full p-3 mb-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+
+  <label class="block text-sm font-medium">Email</label>
+  <input id="email" type="email"
+    class="w-full p-3 mb-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+
+  <label class="block text-sm font-medium">Phone</label>
+  <input id="phone" type="text"
+    class="w-full p-3 mb-6 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+
+  <!-- Buttons -->
+  <div class="flex gap-4 mb-8">
+    <button onclick="clearForm()"
+      class="flex-1 bg-pink-500 text-white py-3 rounded-lg hover:bg-pink-600 transition">
+      Clear
+    </button>
+    <button onclick="registerUser()"
+      class="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-purple-700 transition">
+      Register
+    </button>
+  </div>
+
+  <!-- Table -->
+  <h3 class="text-xl font-semibold mb-4">Registered Users</h3>
+
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse">
+      <thead>
+        <tr class="bg-gray-100 text-left">
+          <th class="p-3 border-b">Full Name</th>
+          <th class="p-3 border-b">Email</th>
+          <th class="p-3 border-b">Phone</th>
+          <th class="p-3 border-b">Action</th>
+        </tr>
+      </thead>
+      <tbody id="userTable"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  function getCookie(name) {
+    let value = "; " + document.cookie;
+    let parts = value.split("; " + name + "=");
+    if (parts.length === 2) return parts.pop().split(";").shift();
+  }
+
+  window.onload = function () {
+    let username = getCookie("username");
+    if (!username) {
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("welcome").innerText = "Welcome, " + username;
+      displayUsers();
+    }
+  };
+
+  function registerUser() {
+    const fullName = document.getElementById('fullName').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+
+    if (!fullName || !email || !phone) {
+      alert("Fill all fields");
+      return;
+    }
+
+    const newUser = { fullName, email, phone };
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    users.push(newUser);
+
+    localStorage.setItem('users', JSON.stringify(users));
+    clearForm();
+    displayUsers();
+  }
+
+  function displayUsers() {
+    const users = JSON.parse(localStorage.getItem('users')) || [];
+    const tableBody = document.getElementById('userTable');
+    tableBody.innerHTML = '';
+
+    users.forEach((user, index) => {
+      tableBody.innerHTML += `
+        <tr class="border-b">
+          <td class="p-3">${user.fullName}</td>
+          <td class="p-3">${user.email}</td>
+          <td class="p-3">${user.phone}</td>
+          <td class="p-3">
+            <button onclick="deleteUser(${index})"
+              class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  function deleteUser(index) {
+    let users = JSON.parse(localStorage.getItem('users'));
+    users.splice(index, 1);
+    localStorage.setItem('users', JSON.stringify(users));
+    displayUsers();
+  }
+
+  function clearForm() {
+    document.getElementById('fullName').value = '';
+    document.getElementById('email').value = '';
+    document.getElementById('phone').value = '';
+  }
+
+  function logout() {
+    document.cookie = "username=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    window.location.href = "login.html";
+  }
+</script>
+
+</body>
+</html>
